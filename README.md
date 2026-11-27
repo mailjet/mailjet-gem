@@ -202,6 +202,8 @@ end
 
 If your account has been moved to Mailjet's **US architecture**, the URL value you need to set is `https://api.us.mailjet.com`.
 
+Always use an `https://` URL. If `end_point`, or a `url:` passed to a call, starts with `http://`, your API keys travel unencrypted and the gem prints a warning the first time it connects.
+
 ### Timeouts
 
 By default the gem uses Faraday's timeouts. Pass `open_timeout` (seconds to open the connection) and `read_timeout` (seconds to wait for each read) on a call to change them:
