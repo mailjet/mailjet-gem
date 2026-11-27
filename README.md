@@ -53,6 +53,7 @@ Check out all the resources and Ruby code examples in the [Offical Documentation
 - [Call configuration specifics](#call-configuration-specifics)
   - [API versioning](#api-versioning)
   - [Base URL](#base-url)
+  - [Timeouts](#timeouts)
 - [List of resources](#list-of-resources)
   - [Naming conventions](#naming-conventions)
 - [Request examples](#request-examples)
@@ -200,6 +201,16 @@ end
 ```
 
 If your account has been moved to Mailjet's **US architecture**, the URL value you need to set is `https://api.us.mailjet.com`.
+
+### Timeouts
+
+By default the gem uses Faraday's timeouts. Pass `open_timeout` (seconds to open the connection) and `read_timeout` (seconds to wait for each read) on a call to change them:
+
+```ruby
+Mailjet::Contact.all({ limit: 10 }, open_timeout: 2, read_timeout: 10)
+```
+
+A call that times out raises `Mailjet::CommunicationError`.
 
 ## List of resources
 

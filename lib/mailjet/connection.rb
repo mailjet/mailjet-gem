@@ -22,7 +22,7 @@ module Mailjet
       self.secret_key = secret_key
       self.public_operations = options[:public_operations] || []
       self.read_only = options[:read_only]
-      self.adapter = Faraday.new(end_point) do |conn|
+      self.adapter = Faraday.new(end_point, request: timeout_options) do |conn|
         conn.response :raise_error, include_request: true
         conn.request :authorization, :basic, api_key, secret_key
         conn.headers['Content-Type'] = 'application/json'
@@ -55,6 +55,13 @@ module Mailjet
     end
 
     private
+
+    def timeout_options
+      {
+        open_timeout: options[:open_timeout],
+        read_timeout: options[:read_timeout],
+      }.compact
+    end
 
     def handle_api_call(method, additional_headers = {}, payload = {}, &block)
       formatted_payload = (additional_headers["Content-Type"] == 'application/json') ? Yajl::Encoder.encode(payload) : payload
