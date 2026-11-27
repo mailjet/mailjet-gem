@@ -319,8 +319,11 @@ module Mailjet
     end
 
     def attributes=(attribute_hash = {})
+      # write straight to the attributes hash: going through send would call
+      # the class-wide setters (version=, action=, ...) for API fields that
+      # share their names, such as the Version field of an eventcallbackurl
       attribute_hash.each do |attribute_name, value|
-        self.send("#{attribute_name}=", value)
+        attributes[attribute_name] = value
       end
     end
 
