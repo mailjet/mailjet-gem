@@ -8,29 +8,15 @@
 
 [![Build Status](https://secure.travis-ci.org/jbescoyez/mailjet.png?branch=master)][travis]
 [![Dependency Status](https://gemnasium.com/jbescoyez/mailjet.png)][gemnasium]
-[![Maintainance status](http://stillmaintained.com/jbescoyez/mailjet.png)][stillmaintained]
+[![Maintainance status](https://stillmaintained.com/jbescoyez/mailjet.png)][stillmaintained]
 ![Current Version](https://img.shields.io/badge/version-1.5.0-green.svg)
 
 -->
 
-[travis]: http://travis-ci.org/jbescoyez/mailjet
+[travis]: https://travis-ci.org/jbescoyez/mailjet
 [gemnasium]: https://gemnasium.com/jbescoyez/mailjet
-[stillmaintained]: http://stillmaintained.com/jbescoyez/mailjet
-[mailjet]: http://www.mailjet.com
-[rubinius]: http://rubini.us/
-[ree]: http://www.rubyenterpriseedition.com/
-[jruby]: http://jruby.org/
+[stillmaintained]: https://stillmaintained.com/jbescoyez/mailjet
 [mailjetter]: https://github.com/holinnn/mailjetter/
-[activeresource]: https://github.com/rails/activeresource
-[apidoc]: http://dev.mailjet.com/guides
-[apidoc-recipient]: http://mjdemo.poxx.net/~shubham/listrecipient.html?utm_source=github&utm_medium=link&utm_content=readme&utm_campaign=mailjet-gem
-[camelcase-api]: http://api.rubyonrails.org/classes/String.html#method-i-camelcase
-[underscore-api]: http://api.rubyonrails.org/classes/String.html#method-i-underscore
-[actionmailerdoc]: http://guides.rubyonrails.org/action_mailer_basics.html#sending-emails-with-dynamic-delivery-options
-[send-api-doc]: http://dev.mailjet.com/guides/?ruby#choose-sending-method
-[v1-branch]: https://github.com/mailjet/mailjet-gem/tree/v1
-[mailjet_doc]: http://dev.mailjet.com/guides/?ruby#
-[api_doc]: https://github.com/mailjet/api-documentation
 
 <!-- You can read this readme file in other languages:
 english | [french](./README.fr.md) -->
@@ -449,7 +435,7 @@ Mailjet::Statistics_recipient_esp.all(campaign_id: campaign_id, esp_name: "gmail
 
 ## Send emails with ActionMailer
 
-A quick walkthrough to use Rails Action Mailer [here](http://guides.rubyonrails.org/action_mailer_basics.html).
+A quick walkthrough to use Rails Action Mailer [here](https://guides.rubyonrails.org/action_mailer_basics.html).
 
 First set your delivery method (here Mailjet SMTP relay servers):
 
@@ -459,14 +445,14 @@ config.action_mailer.delivery_method = :mailjet
 
 ```
 
-Or if you prefer sending messages through [Mailjet Send API](http://dev.mailjet.com/guides/#send-transactional-email):
+Or if you prefer sending messages through [Mailjet Send API](https://dev.mailjet.com/guides/#send-transactional-email):
 
 ```ruby
 # application.rb
 config.action_mailer.delivery_method = :mailjet_api
 ```
 
-You can use Mailjet specific options with `delivery_method_options` as detailed in the official [ActionMailer doc](http://guides.rubyonrails.org/action_mailer_basics.html#sending-emails-with-dynamic-delivery-options):
+You can use Mailjet specific options with `delivery_method_options` as detailed in the official [ActionMailer doc](https://guides.rubyonrails.org/action_mailer_basics.html#sending-emails-with-dynamic-delivery-options):
 
 ```ruby
 class AwesomeMailer < ApplicationMailer
@@ -568,7 +554,7 @@ Hello world in HTML!
 Hello world in plain text!
 ```
 
-There's also the ability to set [Mailjet custom headers](http://dev.mailjet.com/guides/#send-api-json-properties)
+There's also the ability to set [Mailjet custom headers](https://dev.mailjet.com/guides/#send-api-json-properties)
 ```ruby
 #app/mailers/user_mailer.rb
 class UserMailer < ApplicationMailer
@@ -590,7 +576,7 @@ For sending email, you can call the method:
 UserMailer.welcome_email.deliver_now!
 ```
 
-For more information on `ActionMailer::MessageDelivery`, see the documentation [HERE](http://edgeapi.rubyonrails.org/classes/ActionMailer/MessageDelivery.html)
+For more information on `ActionMailer::MessageDelivery`, see the documentation [HERE](https://edgeapi.rubyonrails.org/classes/ActionMailer/MessageDelivery.html)
 
 #### Manage contacts via CSV Upload
 Create the CSV content in a format compatible with the Mailjet API, see the documentation [HERE](https://dev.mailjet.com/email/guides/contact-management/#manage-contacts-via-csv-upload)
@@ -607,7 +593,7 @@ Mailjet::ContactPii.delete(contact_ID)
 
 You can setup your Rack application in order to receive feedback on emails you sent (clicks, etc.)
 
-First notify Mailjet of your desired endpoint (say: 'http://www.my_domain.com/mailjet/callback') at https://app.mailjet.com/account/triggers
+First notify Mailjet of your desired endpoint (say: 'https://www.my_domain.com/mailjet/callback') at https://app.mailjet.com/account/triggers
 
 Then configure Mailjet's Rack application to catch these callbacks.
 
