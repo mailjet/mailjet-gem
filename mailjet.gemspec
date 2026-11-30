@@ -11,7 +11,7 @@ Gem::Specification.new do |s|
   s.version     = Mailjet::VERSION
   s.authors     = ["Tyler Nappy", "Jean-Baptiste Escoyez", "Aurélien AMILIN", "Benoit Bénézech"]
   s.email       = ["tyler@mailjet.com", "devrel-team@mailjet.com", "jbescoyez@gmail.com"]
-  s.homepage    = "http://www.mailjet.com"
+  s.homepage    = "https://www.mailjet.com"
   s.summary     = "Mailjet a powerful all-in-one email service provider clients can use to get maximum insight and deliverability results from both their marketing and transactional emails. Our analytics tools and intelligent APIs give senders the best understanding of how to maximize benefits for each individual contact, with each email sent."
   s.description = "Ruby wrapper for Mailjet's v3 API"
 

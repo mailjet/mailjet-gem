@@ -1,4 +1,4 @@
-source "http://rubygems.org"
+source "https://rubygems.org"
 
 gem 'mime-types'
 gem 'yajl-ruby', require: 'yajl'
