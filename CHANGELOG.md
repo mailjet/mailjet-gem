@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.10.0
+
+A security release. The gem now verifies TLS certificates, so a man-in-the-middle can no longer read or change API calls, API keys included. Upgrade if you use any earlier 1.x version.
+
+### Security
+
+- Connections verify the server's TLS certificate. Earlier versions turned verification off ([#284](https://github.com/mailjet/mailjet-gem/pull/284)). If calls fail with a `Mailjet::CommunicationError` that says `certificate verify failed` after upgrading, the host you call does not present a valid certificate for its name.
+- A warning is printed once when `end_point`, or a `url:` passed to a call, starts with `http://`, because plain HTTP sends API keys unencrypted ([#286](https://github.com/mailjet/mailjet-gem/pull/286)). Run Ruby with `-W0` to silence it.
+
+### Fixed
+
+- The `read_timeout` and `open_timeout` call options work again. The switch to Faraday in 1.8.0 dropped them without a warning ([#285](https://github.com/mailjet/mailjet-gem/pull/285)). See [Timeouts](README.md#timeouts).
+- Creating an `Eventcallbackurl` no longer sets the class's API version to the callback's `Version` field, which sent every later `Eventcallbackurl` call to `/1/REST/...` ([#267](https://github.com/mailjet/mailjet-gem/issues/267), [#288](https://github.com/mailjet/mailjet-gem/pull/288)).
+
+### Documentation
+
+- The Gemfile source, gemspec homepage and README links use https ([#287](https://github.com/mailjet/mailjet-gem/pull/287)).
+
+### Tests
+
+- `rake spec` runs every file matching `spec/**/*_spec.rb`. CI had skipped 7 spec files, 16 examples ([#283](https://github.com/mailjet/mailjet-gem/pull/283)).
+
 ## 1.9.0
 
 Mailjet has [deprecated some Email API endpoints](https://dev.mailjet.com/openapi/openapi-mailjet/deprecated-endpoints) and plans to shut them down. This release adds the one replacement the gem was missing and warns on the classes that wrap deprecated endpoints. Those classes will be removed in 2.0.0. See [Deprecated resources](README.md#deprecated-resources) in the README for the code changes.
