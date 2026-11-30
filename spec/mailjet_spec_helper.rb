@@ -54,7 +54,7 @@ end
 RSpec.configure do |config|
   # keep deprecation warnings from deprecated resources out of the suite output
   config.before do
-    allow(Kernel).to receive(:warn).and_call_original
-    allow(Kernel).to receive(:warn).with(/\A\[mailjet\] .+ is deprecated/)
+    allow(Warning).to receive(:warn).and_call_original
+    allow(Warning).to receive(:warn).with(/\A\[mailjet\] .+ is deprecated/, any_args)
   end
 end
