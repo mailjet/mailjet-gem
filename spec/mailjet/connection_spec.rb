@@ -58,7 +58,7 @@ RSpec.describe Mailjet::Connection do
     after { described_class.instance_variable_set(:@insecure_warned, nil) }
 
     it "warns once when the end point uses http://" do
-      expect(Kernel).to receive(:warn)
+      expect(described_class).to receive(:warn)
         .with("[mailjet] http://api.mailjet.com uses plain HTTP, which sends your API keys and data unencrypted. Set end_point or url: to an https:// URL instead.")
         .once
         .and_return(nil)
@@ -69,13 +69,13 @@ RSpec.describe Mailjet::Connection do
     end
 
     it "matches the scheme case-insensitively" do
-      expect(Kernel).to receive(:warn).with(/\A\[mailjet\] HTTP:\/\/api\.mailjet\.com uses plain HTTP/).once.and_return(nil)
+      expect(described_class).to receive(:warn).with(/\A\[mailjet\] HTTP:\/\/api\.mailjet\.com uses plain HTTP/).once.and_return(nil)
 
       described_class.new("HTTP://api.mailjet.com/v3/REST/contact", "key", "secret", options)
     end
 
     it "does not warn for https://" do
-      expect(Kernel).not_to receive(:warn)
+      expect(described_class).not_to receive(:warn)
 
       connection
     end
@@ -83,7 +83,7 @@ RSpec.describe Mailjet::Connection do
     it "warns when Mailjet.config.end_point uses http://" do
       original = Mailjet.config.end_point
       Mailjet.config.end_point = "http://api.mailjet.com"
-      expect(Kernel).to receive(:warn).with(/\A\[mailjet\] http:\/\/api\.mailjet\.com uses plain HTTP/).once.and_return(nil)
+      expect(described_class).to receive(:warn).with(/\A\[mailjet\] http:\/\/api\.mailjet\.com uses plain HTTP/).once.and_return(nil)
 
       Mailjet::Contact.connection(Mailjet::Contact.define_options)
     ensure
@@ -91,7 +91,7 @@ RSpec.describe Mailjet::Connection do
     end
 
     it "warns when a call passes an http:// url:" do
-      expect(Kernel).to receive(:warn).with(/\A\[mailjet\] http:\/\/example\.com uses plain HTTP/).once.and_return(nil)
+      expect(described_class).to receive(:warn).with(/\A\[mailjet\] http:\/\/example\.com uses plain HTTP/).once.and_return(nil)
 
       Mailjet::Contact.connection(Mailjet::Contact.define_options(url: "http://example.com"))
     end

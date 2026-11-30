@@ -24,7 +24,7 @@ module Mailjet
       return unless origin
 
       @insecure_warned = true
-      Kernel.warn("[mailjet] #{origin} uses plain HTTP, which sends your API keys and data unencrypted. Set end_point or url: to an https:// URL instead.")
+      warn("[mailjet] #{origin} uses plain HTTP, which sends your API keys and data unencrypted. Set end_point or url: to an https:// URL instead.")
     end
 
     def initialize(end_point, api_key, secret_key, options = {})
