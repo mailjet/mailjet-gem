@@ -648,6 +648,22 @@ class User < ActiveRecord::Base
 
 Note that since it's a Rack application, any Ruby Rack framework (say: Sinatra, Padrino, etc.) is compatible.
 
+The endpoint handles only `POST` requests on its path and passes everything else to your application.
+
+### Check that callbacks come from Mailjet
+
+Anyone who knows the endpoint's URL can post fake events to it. To reject them, put a username and password in the callback URL you give Mailjet, such as `https://mailjet:a-long-random-secret@www.my_domain.com/mailjet/callback`. Mailjet then sends them as HTTP Basic credentials with each call. Pass the same values to the endpoint:
+
+```ruby
+config.middleware.use Mailjet::Rack::Endpoint, '/mailjet/callback',
+  username: ENV.fetch('MAILJET_CALLBACK_USERNAME'),
+  password: ENV.fetch('MAILJET_CALLBACK_PASSWORD') do |params|
+  # ...
+end
+```
+
+The endpoint then answers `401 Unauthorized` to calls with missing or wrong credentials, without calling your block. Set both `username` and `password`, or neither. Use an `https` callback URL, because Basic credentials are only encoded, not encrypted.
+
 ## Testing
 
 For maximum reliability, the gem is tested against Mailjet's server for some parts, which means that valid credentials are needed.
