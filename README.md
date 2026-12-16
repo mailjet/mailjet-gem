@@ -328,6 +328,19 @@ Here's an example of a PUT request:
 => true
 ```
 
+Action resources update the same way. For example, to change a template's content or to move a scheduled campaign draft:
+
+```ruby
+> content = Mailjet::Template_detailcontent.find(template_id)
+=> #<Mailjet::Template_detailcontent>
+> content.update_attributes(html_part: "<h1>Hello</h1>", text_part: "Hello") # PUT /REST/template/{template_id}/detailcontent
+=> true
+> schedule = Mailjet::Campaigndraft_schedule.find(draft_id)
+=> #<Mailjet::Campaigndraft_schedule>
+> schedule.update_attributes(date: "2027-01-15T10:00:00Z") # PUT /REST/campaigndraft/{draft_id}/schedule
+=> true
+```
+
 ### DELETE request
 
 Here's an example of a `DELETE` request:

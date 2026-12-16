@@ -268,6 +268,8 @@ module Mailjet
               'Inline_attachments'
             elsif method == :camelcase && key.to_s == "esp_name"
               'ESP_Name'
+            elsif method == :camelcase && key.to_s == "mjml_content"
+              'MJMLContent'
             else
               key.to_s.send(method)
             end
