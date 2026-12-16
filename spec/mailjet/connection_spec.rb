@@ -53,47 +53,48 @@ RSpec.describe Mailjet::Connection do
     end
   end
 
-  describe "plain HTTP warning" do
-    before { described_class.instance_variable_set(:@insecure_warned, nil) }
-    after { described_class.instance_variable_set(:@insecure_warned, nil) }
+  describe "plain HTTP" do
+    let(:message) { "[mailjet] http://api.mailjet.com uses plain HTTP, which would send your API keys and data unencrypted. Set end_point or url: to https://api.mailjet.com instead." }
 
-    it "warns once when the end point uses http://" do
-      expect(described_class).to receive(:warn)
-        .with("[mailjet] http://api.mailjet.com uses plain HTTP, which sends your API keys and data unencrypted. Set end_point or url: to an https:// URL instead.")
-        .once
-        .and_return(nil)
-
-      connection = described_class.new("http://api.mailjet.com/v3/REST/contact", "key", "secret", options)
-      connection[42]
-      described_class.new("http://api.mailjet.com/v3/REST/sender", "key", "secret", options)
+    it "raises when the end point uses http://" do
+      expect { described_class.new("http://api.mailjet.com/v3/REST/contact", "key", "secret", options) }
+        .to raise_error(ArgumentError, message)
     end
 
     it "matches the scheme case-insensitively" do
-      expect(described_class).to receive(:warn).with(/\A\[mailjet\] HTTP:\/\/api\.mailjet\.com uses plain HTTP/).once.and_return(nil)
-
-      described_class.new("HTTP://api.mailjet.com/v3/REST/contact", "key", "secret", options)
+      expect { described_class.new("HTTP://api.mailjet.com/v3/REST/contact", "key", "secret", options) }
+        .to raise_error(ArgumentError, /\A\[mailjet\] HTTP:\/\/api\.mailjet\.com uses plain HTTP.*to https:\/\/api\.mailjet\.com instead\.\z/)
     end
 
-    it "does not warn for https://" do
-      expect(described_class).not_to receive(:warn)
-
-      connection
+    it "keeps credentials in the URL out of the message" do
+      expect { described_class.new("http://user:pass@api.mailjet.com/v3", "key", "secret", options) }
+        .to raise_error(ArgumentError) { |e| expect(e.message).not_to include("user", "pass") }
     end
 
-    it "warns when Mailjet.config.end_point uses http://" do
-      original = Mailjet.config.end_point
-      Mailjet.config.end_point = "http://api.mailjet.com"
-      expect(described_class).to receive(:warn).with(/\A\[mailjet\] http:\/\/api\.mailjet\.com uses plain HTTP/).once.and_return(nil)
-
-      Mailjet::Contact.connection(Mailjet::Contact.define_options)
-    ensure
-      Mailjet.config.end_point = original
+    it "accepts https://" do
+      expect { connection }.not_to raise_error
     end
 
-    it "warns when a call passes an http:// url:" do
-      expect(described_class).to receive(:warn).with(/\A\[mailjet\] http:\/\/example\.com uses plain HTTP/).once.and_return(nil)
+    ["http://localhost:3000/v3", "http://127.0.0.1/v3", "http://[::1]:8080/v3", "http://LOCALHOST/v3"].each do |url|
+      it "accepts #{url} for local mock servers" do
+        expect { described_class.new(url, "key", "secret", options) }.not_to raise_error
+      end
+    end
 
-      Mailjet::Contact.connection(Mailjet::Contact.define_options(url: "http://example.com"))
+    it "does not treat a host that starts with localhost as loopback" do
+      expect { described_class.new("http://localhost.example.com/v3", "key", "secret", options) }
+        .to raise_error(ArgumentError, /localhost\.example\.com/)
+    end
+
+    it "raises when a call passes an http:// url:" do
+      expect { Mailjet::Contact.connection(Mailjet::Contact.define_options(url: "http://example.com")) }
+        .to raise_error(ArgumentError, /\A\[mailjet\] http:\/\/example\.com uses plain HTTP/)
+    end
+
+    it "accepts an http:// url: for a loopback host" do
+      connection = Mailjet::Contact.connection(Mailjet::Contact.define_options(url: "http://127.0.0.1:4567"))
+
+      expect(connection.uri.to_s).to eq("http://127.0.0.1:4567/v3/REST/contact")
     end
   end
 end

@@ -1,3 +1,5 @@
+require 'mailjet/connection'
+
 module Mailjet
   module Configuration
     def self.api_key
@@ -45,6 +47,7 @@ module Mailjet
     end
 
     def self.end_point=(end_point)
+      Mailjet::Connection.ensure_secure_url!(end_point)
       @end_point = end_point
     end
 

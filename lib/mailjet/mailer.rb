@@ -9,14 +9,17 @@ require 'yajl'
 class Mailjet::Mailer < ::Mail::SMTP
   def initialize(options = {})
     ActionMailer::Base.default(from: Mailjet.config.default_from) if Mailjet.config.default_from.present?
-    super({
+    settings = {
       address: 'in-v3.mailjet.com',
       port: 587,
       authentication: 'plain',
       user_name: options.delete(:api_key) || Mailjet.config.api_key,
       password: options.delete(:secret_key) || Mailjet.config.secret_key,
-      enable_starttls_auto: true
-    }.merge!(options))
+    }
+    # fail instead of logging in unencrypted when STARTTLS is not offered;
+    # skipped for SMTPS (tls/ssl), where mail rejects STARTTLS settings
+    settings[:enable_starttls] = :always unless options[:tls] || options[:ssl]
+    super(settings.merge!(options))
   end
 end
 
