@@ -21,11 +21,11 @@ RSpec.describe Mailjet::Resource do
     before { subject.connection = nil }
 
     describe ".connection" do
-      xit "returns a Mailjet::Connection referring to the 'test' resource" do
-        connection = subject.connection
+      it "returns a Mailjet::Connection referring to the 'test' resource" do
+        connection = subject.connection(subject.define_options)
 
         expect(connection).to be_kind_of Mailjet::Connection
-        expect(connection.url).to eq "https://api.mailjet.com/REST/test"
+        expect(connection.uri.to_s).to eq "https://api.mailjet.com/v3/REST/test"
       end
     end
   end

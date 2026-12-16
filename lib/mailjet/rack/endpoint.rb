@@ -13,7 +13,7 @@ module Mailjet
       def call(env)
         if env['PATH_INFO'] == @path && (content = env['rack.input'].read)
           @block.call(Yajl::Parser.parse(content))
-          [200, { 'Content-Type' => 'text/html', 'Content-Length' => '0' }, []]
+          [200, { 'content-type' => 'text/html', 'content-length' => '0' }, []]
         else
           @app.call(env)
         end

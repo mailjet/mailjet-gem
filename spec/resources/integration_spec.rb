@@ -1,4 +1,5 @@
 require "mailjet_spec_helper"
+require "webmock/rspec"
 
 describe "Mailjet API Resource" do
   subject do
@@ -6,6 +7,7 @@ describe "Mailjet API Resource" do
       include Mailjet::Resource
       self.resource_path = "REST/contactslist"
       self.public_operations = [:get, :post, :put, :delete]
+      self.resourceprop = [:address, :created_at, :id, :is_deleted, :name, :subscriber_count]
     end
 
     Mailjet::Contactlist
@@ -18,7 +20,7 @@ describe "Mailjet API Resource" do
     expect(lists.size).to eq 2
   end
 
-  xit "creates new contact lists", :vcr do
+  it "creates new contact lists", :vcr do
     list = subject.create(name: "Test List")
     expect(list.persisted?).to be_truthy
   end
@@ -28,12 +30,27 @@ describe "Mailjet API Resource" do
     expect(list.name).to eq "Test List"
   end
 
-  xit "updates list fields", :vcr do
+  it "updates list fields" do
+    list_url = "https://api.mailjet.com/v3/REST/contactslist/#{subject_id}"
+    list_json = lambda do |name|
+      %({ "Count" : 1, "Data" : [{ "Address" : "twkgdlfxg", "CreatedAt" : "2020-11-06T13:38:49Z", "ID" : #{subject_id}, "IsDeleted" : false, "Name" : "#{name}", "SubscriberCount" : 0 }], "Total" : 1 })
+    end
+    json_headers = { "Content-Type" => "application/json" }
+
+    stub_request(:get, list_url).to_return(
+      { status: 200, body: list_json.call("Test List"), headers: json_headers },
+      { status: 200, body: list_json.call("Test List Updated"), headers: json_headers }
+    )
+    update = stub_request(:put, list_url)
+      .with(body: hash_including("Name" => "Test List Updated"))
+      .to_return(status: 200, body: list_json.call("Test List Updated"), headers: json_headers)
+
     list = subject.find(subject_id)
     list.update_attributes(name: "Test List Updated")
 
     list = subject.find(subject_id)
     expect(list.name).to eq "Test List Updated"
+    expect(update).to have_been_requested.once
   end
 
   it "deletes list fields", :vcr do
