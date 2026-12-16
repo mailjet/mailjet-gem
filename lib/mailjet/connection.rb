@@ -25,9 +25,21 @@ module Mailjet
       origin = url.to_s[%r{\Ahttp://[^/?#]*}i]
       return if origin.nil? || loopback?(origin)
 
-      origin = origin.sub(%r{\A(http://)[^@]*@}i, '\\1') # never echo credentials
-      raise ArgumentError, "[mailjet] #{origin} uses plain HTTP, which would send your API keys and data unencrypted. Set end_point or url: to #{origin.sub(/\Ahttp/i, 'https')} instead."
+      shown = printable_origin(url.to_s, origin)
+      raise ArgumentError, "[mailjet] #{shown || 'The URL'} uses plain HTTP, which would send your API keys and data unencrypted. Set end_point or url: to #{shown ? shown.sub(/\Ahttp/i, 'https') : 'an https:// URL'} instead."
     end
+
+    # the origin without credentials, or nil when it can't be told apart from
+    # them (e.g. a password with an unescaped "/" puts the "@" after the origin)
+    def self.printable_origin(url, origin)
+      return if url[origin.length..-1].include?('@')
+
+      origin = origin.sub(%r{\A(http://).*@}im, '\\1')
+      origin if URI.parse(origin).hostname
+    rescue URI::InvalidURIError
+      nil
+    end
+    private_class_method :printable_origin
 
     def self.loopback?(origin)
       host = URI.parse(origin).hostname

@@ -71,6 +71,18 @@ RSpec.describe Mailjet::Connection do
         .to raise_error(ArgumentError) { |e| expect(e.message).not_to include("user", "pass") }
     end
 
+    it "strips the whole password when it contains an unescaped @" do
+      expect { described_class.new("http://user:p@ss@api.mailjet.com/v3", "key", "secret", options) }
+        .to raise_error(ArgumentError, message)
+    end
+
+    ["http://user:pa/ss@api.mailjet.com", "http://user:80/ss@api.mailjet.com", "http://user:pa?ss@api.mailjet.com", "http://user:pa#ss@api.mailjet.com"].each do |url|
+      it "leaves the URL out of the message when credentials can't be separated (#{url})" do
+        expect { described_class.new(url, "key", "secret", options) }
+          .to raise_error(ArgumentError, "[mailjet] The URL uses plain HTTP, which would send your API keys and data unencrypted. Set end_point or url: to an https:// URL instead.")
+      end
+    end
+
     it "accepts https://" do
       expect { connection }.not_to raise_error
     end

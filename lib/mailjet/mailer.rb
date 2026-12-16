@@ -17,9 +17,15 @@ class Mailjet::Mailer < ::Mail::SMTP
       password: options.delete(:secret_key) || Mailjet.config.secret_key,
     }
     # fail instead of logging in unencrypted when STARTTLS is not offered;
-    # skipped for SMTPS (tls/ssl), where mail rejects STARTTLS settings
-    settings[:enable_starttls] = :always unless options[:tls] || options[:ssl]
-    super(settings.merge!(options))
+    # skipped for SMTPS (tls/ssl), where mail rejects STARTTLS settings, and
+    # when the caller turns STARTTLS off. mail 2.8 accepts true but not :always
+    unless options[:tls] || options[:ssl] || options[:enable_starttls_auto] == false
+      settings[:enable_starttls] = true
+    end
+    settings.merge!(options)
+    # mail 2.8 ignores the STARTTLS settings when tls or ssl is false
+    [:tls, :ssl].each { |key| settings.delete(key) unless settings[key] }
+    super(settings)
   end
 end
 

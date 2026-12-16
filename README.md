@@ -188,7 +188,7 @@ end
 
 If your account has been moved to Mailjet's **US architecture**, the URL value you need to set is `https://api.us.mailjet.com`.
 
-Always use an `https://` URL. If `end_point`, or a `url:` passed to a call, starts with `http://`, your API keys travel unencrypted and the gem prints a warning the first time it connects.
+Always use an `https://` URL. If `end_point`, or a `url:` passed to a call, starts with `http://`, the gem raises an `ArgumentError`, because your API keys would travel unencrypted. `http://` is accepted only for `localhost`, `127.0.0.1` and `::1`, so you can use a local mock server.
 
 ### Timeouts
 

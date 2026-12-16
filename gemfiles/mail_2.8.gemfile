@@ -1,0 +1,7 @@
+source "https://rubygems.org"
+
+gem 'mime-types'
+gem 'yajl-ruby', require: 'yajl'
+gem 'mail', '2.8.1'
+
+gemspec path: '..'
