@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: get
-    uri: https://api.mailjet.com/v3/REST/campaigndraft/15068571/detailcontent/15068571
+    uri: https://api.mailjet.com/v3/REST/campaigndraft/15068571/detailcontent
     body:
       encoding: US-ASCII
       string: ''
@@ -10,7 +10,7 @@ http_interactions:
       Content-Type:
       - application/json
       User-Agent:
-      - Faraday v2.8.1
+      - Faraday v2.16.0
       Authorization:
       - "<BASIC>"
       Accept-Encoding:
@@ -23,7 +23,7 @@ http_interactions:
       message: OK
     headers:
       Date:
-      - Fri, 23 Oct 2026 10:29:56 GMT
+      - Wed, 16 Dec 2026 18:16:44 GMT
       Content-Type:
       - application/json
       Content-Length:
@@ -33,5 +33,5 @@ http_interactions:
       string: '{ "Count" : 1, "Data" : [{ "Text-part" : "Test campaign sent to record
         specs for the mailjet gem.", "Html-part" : "<p>Test campaign sent to record
         specs for the mailjet gem.<\/p>" }], "Total" : 1 }'
-  recorded_at: Fri, 23 Oct 2026 10:29:56 GMT
-recorded_with: VCR 6.1.0
+  recorded_at: Wed, 16 Dec 2026 18:16:44 GMT
+recorded_with: VCR 6.4.1

@@ -9,12 +9,12 @@ module Mailjet
 
     def self.find(id, job_id = nil, options = {})
       opts = define_options(options)
-      self.resource_path = create_action_resource_path(id, job_id) if self.action
+      path = create_action_resource_path(id, job_id)
 
-      raw_data = parse_api_json(connection(opts).get(default_headers).body)
+      raw_data = parse_api_json(connection(opts, path).get(default_headers).body)
 
       raw_data.map do |entity|
-        instanciate_from_api(entity)
+        instanciate_from_api(entity, path)
       end
     rescue Mailjet::CommunicationError => e
       if e.code == 404

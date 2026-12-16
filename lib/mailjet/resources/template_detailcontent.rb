@@ -8,13 +8,13 @@ module Mailjet
     self.resourceprop = [:author, :categories, :copyright, :description, :edit_mode, :is_starred, :name, :owner_type, :presets, :purposes]
 
     def self.find(id, options = {})
-      self.resource_path = create_action_resource_path(id)
+      path = create_action_resource_path(id)
 
       opts = define_options(options)
-      response = connection(opts).get(default_headers)
+      response = connection(opts, path).get(default_headers)
       attributes = parse_api_json(response.body).first
 
-      instanciate_from_api(attributes)
+      instanciate_from_api(attributes, path)
     rescue Mailjet::CommunicationError => e
       if e.code == 404
         nil
