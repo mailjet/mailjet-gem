@@ -90,6 +90,8 @@ RSpec.describe Mailjet::Rack::Endpoint do
       'missing' => {},
       'a wrong password' => { 'HTTP_AUTHORIZATION' => "Basic #{['mailjet:wrong'].pack('m0')}" },
       'a wrong username' => { 'HTTP_AUTHORIZATION' => "Basic #{['other:s3cret'].pack('m0')}" },
+      'blank' => { 'HTTP_AUTHORIZATION' => "Basic #{[':'].pack('m0')}" },
+      'an empty Basic header' => { 'HTTP_AUTHORIZATION' => 'Basic' },
       'without a password' => { 'HTTP_AUTHORIZATION' => "Basic #{['mailjet'].pack('m0')}" },
       'not Basic' => { 'HTTP_AUTHORIZATION' => 'Bearer s3cret' }
     }.each do |description, env|
@@ -102,6 +104,14 @@ RSpec.describe Mailjet::Rack::Endpoint do
       end
     end
 
+    it 'accepts any case for the scheme and colons in the password' do
+      app = build_app(username: 'mailjet', password: 's3:cret')
+      header = { 'HTTP_AUTHORIZATION' => "basic #{['mailjet:s3:cret'].pack('m0')}" }
+
+      expect(post(app, header).status).to eq(200)
+      expect(received).to eq([SAMPLE_MAILJET_PARAMS])
+    end
+
     it 'still passes other paths to the app' do
       response = Rack::MockRequest.new(app).get('/not_callback')
 
@@ -110,11 +120,42 @@ RSpec.describe Mailjet::Rack::Endpoint do
     end
   end
 
-  it 'requires username and password together' do
-    expect { described_class.new(nil, '/callback', username: 'mailjet') }
-      .to raise_error(ArgumentError, /together/)
-    expect { described_class.new(nil, '/callback', password: 's3cret') }
-      .to raise_error(ArgumentError, /together/)
+  it 'answers 400 without calling the block when the body is empty' do
+    response = Rack::MockRequest.new(build_app).post('/callback', :input => '')
+
+    expect(response.status).to eq(400)
+    expect(received).to be_empty
+  end
+
+  # Called directly because Rack::Lint on Rack 2 requires rack.input
+  it 'answers 400 without calling the block when there is no rack.input' do
+    endpoint = described_class.new(nil, '/callback') { |params| received << params }
+    status, = endpoint.call('REQUEST_METHOD' => 'POST', 'PATH_INFO' => '/callback')
+
+    expect(status).to eq(400)
+    expect(received).to be_empty
+  end
+
+  [
+    { username: 'mailjet' },
+    { password: 's3cret' },
+    { username: nil, password: nil },
+    { username: 'mailjet', password: nil },
+    { username: '', password: '' },
+    { username: 'mailjet', password: '' },
+    { username: '', password: 's3cret' },
+    { username: ' ', password: "\n" },
+    { username: :mailjet, password: 12345 }
+  ].each do |options|
+    it "rejects the credentials #{options}" do
+      expect { described_class.new(nil, '/callback', options) }
+        .to raise_error(ArgumentError, /non-blank strings/)
+    end
+  end
+
+  it 'rejects a username with a colon' do
+    expect { described_class.new(nil, '/callback', username: 'mail:jet', password: 's3cret') }
+      .to raise_error(ArgumentError, /colon/)
   end
 
   it 'rejects unknown options' do
