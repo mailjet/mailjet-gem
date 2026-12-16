@@ -19,6 +19,23 @@ module Mailjet
 
     LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '::1'].freeze
 
+    # Faraday's raise_error middleware, minus the Authorization header: the
+    # request data it puts on errors would otherwise carry the API key and
+    # secret into Mailjet::CommunicationError#object, logs and error trackers
+    class RaiseError < Faraday::Response::RaiseError
+      FILTERED = '[FILTERED]'.freeze
+
+      def response_values(env)
+        values = super
+        request = values[:request]
+        return values unless request && request[:headers]
+
+        headers = Faraday::Utils::Headers.new(request[:headers])
+        headers['Authorization'] = FILTERED if headers.key?('Authorization')
+        values.merge(request: request.merge(headers: headers))
+      end
+    end
+
     # plain HTTP would send the API keys unencrypted, so only https:// is
     # accepted; http:// stays allowed for loopback hosts (local mock servers)
     def self.ensure_secure_url!(url)
@@ -57,7 +74,7 @@ module Mailjet
       self.public_operations = options[:public_operations] || []
       self.read_only = options[:read_only]
       self.adapter = Faraday.new(end_point, request: timeout_options) do |conn|
-        conn.response :raise_error, include_request: true
+        conn.use RaiseError, include_request: true
         conn.request :authorization, :basic, api_key, secret_key
         conn.headers['Content-Type'] = 'application/json'
       end

@@ -1,4 +1,5 @@
 require 'mailjet/connection'
+require 'mailjet/version'
 require 'yajl'
 require 'active_support'
 require 'active_support/core_ext/string'
@@ -56,7 +57,7 @@ module Mailjet
             # use JSON if *not* Send API
             default_headers = {'Content-Type' =>'application/json', 'Accept' =>'application/json', 'Accept-Encoding' => 'deflate'}
           end
-          return default_headers.merge!('User-Agent' => "mailjet-api-v3-ruby/#{Gem.loaded_specs["mailjet"].version}")
+          return default_headers.merge!('User-Agent' => "mailjet-api-v3-ruby/#{Mailjet::VERSION}")
         end
       end
     end
