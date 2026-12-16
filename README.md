@@ -445,6 +445,14 @@ config.action_mailer.delivery_method = :mailjet
 
 ```
 
+The `:mailjet` delivery method requires STARTTLS, so your API keys are never sent over an unencrypted connection. If you send through your own SMTP relay and it doesn't support STARTTLS, delivery fails with `Net::SMTPUnsupportedCommand`. To turn STARTTLS off for that relay, set:
+
+```ruby
+config.action_mailer.mailjet_settings = { address: 'your-relay.example.com', enable_starttls_auto: false }
+```
+
+The connection to the relay, including your API keys, is then unencrypted. If `raise_delivery_errors` is `false`, Rails hides these failures and the emails are lost without an error.
+
 Or if you prefer sending messages through [Mailjet Send API](https://dev.mailjet.com/guides/#send-transactional-email):
 
 ```ruby
