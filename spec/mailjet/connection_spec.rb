@@ -53,6 +53,73 @@ RSpec.describe Mailjet::Connection do
     end
   end
 
+  describe "credentials in errors" do
+    let(:api_key) { "public-key-123" }
+    let(:secret_key) { "secret-key-456" }
+    let(:encoded) { ["#{api_key}:#{secret_key}"].pack("m0") }
+    let(:options) { { public_operations: [:get, :post] } }
+
+    subject(:connection) { described_class.new(end_point, api_key, secret_key, options) }
+
+    def raised_error
+      yield
+    rescue Mailjet::CommunicationError => e
+      e
+    else
+      raise "expected Mailjet::CommunicationError"
+    end
+
+    {
+      400 => Mailjet::BadRequest,
+      401 => Mailjet::Unauthorized,
+      404 => Mailjet::CommunicationError,
+      500 => Mailjet::CommunicationError,
+    }.each do |status, error_class|
+      context "after a #{status}" do
+        before do
+          stub_request(:any, end_point)
+            .to_return(status: status, body: '{"ErrorMessage": "nope"}', headers: { "Content-Type" => "application/json" })
+        end
+
+        it "raises #{error_class} without the key, the secret or the Basic credentials" do
+          error = raised_error { connection.get }
+
+          expect(error).to be_a(error_class)
+          [error.message, error.inspect, error.object.inspect].each do |text|
+            expect(text).not_to include(api_key)
+            expect(text).not_to include(secret_key)
+            expect(text).not_to include(encoded)
+          end
+        end
+
+        it "keeps Faraday's message, with the method and URL where Faraday adds them" do
+          plain = Faraday.new(end_point) { |conn| conn.response :raise_error, include_request: true }
+          faraday_message = begin
+            plain.get
+          rescue Faraday::Error => e
+            e.message
+          end
+
+          expect(raised_error { connection.get }.message).to start_with(faraday_message)
+        end
+
+        it "keeps the other request headers and marks Authorization as filtered" do
+          error = raised_error { connection.post("{}", "Content-Type" => "application/json") }
+          headers = error.object.response[:request][:headers]
+
+          expect(headers["Authorization"]).to eq("[FILTERED]")
+          expect(headers["Content-Type"]).to eq("application/json")
+        end
+      end
+    end
+
+    it "still sends the credentials to the API" do
+      stub_request(:get, end_point).with(basic_auth: [api_key, secret_key]).to_return(status: 200, body: "{}")
+
+      expect(connection.get.status).to eq(200)
+    end
+  end
+
   describe "plain HTTP" do
     let(:message) { "[mailjet] http://api.mailjet.com uses plain HTTP, which would send your API keys and data unencrypted. Set end_point or url: to https://api.mailjet.com instead." }
 

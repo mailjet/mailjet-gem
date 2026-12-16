@@ -30,6 +30,18 @@ RSpec.describe Mailjet::Resource do
     end
   end
 
+  describe ".default_headers" do
+    it "sends the gem version in the User-Agent" do
+      expect(subject.default_headers["User-Agent"]).to eq("mailjet-api-v3-ruby/#{Mailjet::VERSION}")
+    end
+
+    it "does not depend on the gem being loaded through RubyGems" do
+      allow(Gem).to receive(:loaded_specs).and_return({})
+
+      expect(subject.default_headers["User-Agent"]).to eq("mailjet-api-v3-ruby/#{Mailjet::VERSION}")
+    end
+  end
+
   describe ".first" do
     before  do
       allow(adapter).to receive(:body).and_return("{ \"Count\" : 1, \"Data\" : [{ \"Test\" : \"Value\" }], \"Total\" : 1 }")
