@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: get
-    uri: https://api.mailjet.com/v3/REST/newsletter/1/schedule/1
+    uri: https://api.mailjet.com/v3/REST/newsletter/1/schedule
     body:
       encoding: US-ASCII
       string: ''

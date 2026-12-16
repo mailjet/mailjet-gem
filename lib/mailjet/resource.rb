@@ -30,14 +30,16 @@ module Mailjet
 
         self.read_only_attributes = []
 
-        def self.connection(options = {})
+        # path is the URL of this one call (see request_path); it defaults to
+        # the class's resource_path, which is never changed per call
+        def self.connection(options = {}, path = resource_path)
           warn_if_deprecated
-          class_variable_get(:@@connection) || default_connection(options)
+          class_variable_get(:@@connection) || default_connection(options, path)
         end
 
-        def self.default_connection(options = {})
+        def self.default_connection(options = {}, path = resource_path)
           Mailjet::Connection.new(
-            "#{options[:url]}/#{options[:version]}/#{resource_path}",
+            "#{options[:url]}/#{options[:version]}/#{path}",
             options[:api_key] || Mailjet.config.api_key,
             options[:secret_key] || Mailjet.config.secret_key,
             public_operations: public_operations,
@@ -95,12 +97,18 @@ module Mailjet
           id
         end
 
-        # if action method, ammend url to appropriate id
         opts = define_options(options)
-        self.resource_path = create_action_resource_path(normalized_id, job_id) if self.action
+        if action
+          # the ID is already in the action's path, e.g. REST/template/1/detailcontent
+          path = request_path(normalized_id, job_id)
+          response = connection(opts, path).get(default_headers)
+        else
+          path = resource_path
+          response = connection(opts)[normalized_id].get(default_headers)
+        end
 
-        attributes = parse_api_json(connection(opts)[normalized_id].get(default_headers).body).first
-        instanciate_from_api(attributes)
+        attributes = parse_api_json(response.body).first
+        instanciate_from_api(attributes, path)
 
       rescue Mailjet::CommunicationError => e
         if e.code == 404
@@ -112,16 +120,13 @@ module Mailjet
 
 
       def find_by_id(id, options = {})
-        # if action method, ammend url to appropriate id
         opts = define_options(options)
-        self.resource_path = create_action_resource_path(id) if self.action
-        connection(opts).get(default_headers)
+        connection(opts, request_path(id)).get(default_headers)
       end
 
       def create(attributes = {}, options = {})
-        # if action method, ammend url to appropriate id
         opts = define_options(options)
-        self.resource_path = create_action_resource_path(attributes[:id]) if (self.action and attributes[:id])
+        path = attributes[:id] ? request_path(attributes[:id]) : resource_path
         attributes.tap { |hs| hs.delete(:id) }
 
         if Mailjet.config.default_from and self.resource_path == 'send/'
@@ -133,32 +138,34 @@ module Mailjet
 
         attributes = default_attributes.merge(attributes)
 
-        self.new(attributes).tap do |resource|
+        self.new(attributes, path).tap do |resource|
           resource.save!(opts)
           resource.attributes[:persisted] = true
         end
       end
 
       def delete(id, options = {})
-         # if action method, ammend url to appropriate id
-         opts = define_options(options)
-         self.resource_path = create_action_resource_path(id) if self.action
-         connection(opts)[id].delete(default_headers)
+        opts = define_options(options)
+        if action
+          # the ID is already in the action's path, e.g. REST/newsletter/1/schedule
+          connection(opts, request_path(id)).delete(default_headers)
+        else
+          connection(opts)[id].delete(default_headers)
+        end
       rescue Mailjet::ApiError => error
         raise error
       end
 
       def send_data(id, binary_data = nil, options = {})
         opts = define_options(options)
-        self.resource_path = create_action_resource_path(id) if self.action
-        response = connection(opts).post(binary_data, default_headers.merge({'Content-Length' => "#{binary_data.size}", 'Transfer-Encoding' => 'chunked'}))
+        response = connection(opts, request_path(id)).post(binary_data, default_headers.merge({'Content-Length' => "#{binary_data.size}", 'Transfer-Encoding' => 'chunked'}))
 
         response_hash = response.respond_to?(:body) ? Yajl::Parser.parse(response.body) : Yajl::Parser.parse(response)
         response_hash['ID'] ? response_hash['ID'] : response_hash
       end
 
-      def instanciate_from_api(attributes = {})
-        self.new(attributes.merge!(persisted: true))
+      def instanciate_from_api(attributes = {}, path = nil)
+        self.new(attributes.merge!(persisted: true), path)
       end
 
       def parse_api_json(response_json)
@@ -176,18 +183,32 @@ module Mailjet
         response_data_array.map{ |response_data| underscore_keys(response_data) }
       end
 
-      def create_action_resource_path(id, job_id = nil)
-        url_elements = self.resource_path.split("/")
-        url_elements.delete_at(url_elements.length-1) if url_elements.last.to_i > 0 #if there is a trailing number for the job id from last call, delete it
+      # The URL of one call: action classes put the ID into their path, other
+      # classes add it to the connection's URL themselves.
+      def request_path(id, job_id = nil)
+        action ? create_action_resource_path(id, job_id) : resource_path
+      end
 
-        if !(url_elements[1] == "contacts" && self.action == "managemanycontacts")
-          url_elements[2] = id.to_s
+      # Builds an action URL from the class's resource_path, which is a
+      # template with an "id" segment where the record's ID goes, such as
+      # REST/contactslist/id/managemanycontacts. A template without one, such
+      # as REST/contact/managemanycontacts, gets the ID at the end. The job ID,
+      # if any, comes last.
+      #
+      # resource_path itself is never changed: it's shared by every thread, so
+      # writing one call's ID into it could send another call to that URL.
+      def create_action_resource_path(id, job_id = nil)
+        url_elements = resource_path.split("/")
+        id_index = url_elements.index("id")
+
+        if id_index
+          url_elements[id_index] = id.to_s
+        elsif id
+          url_elements << id.to_s
         end
 
-        url_elements << job_id.to_s if job_id #if job_id exists, amend it to end of the URI
-        url = url_elements.join("/")
-
-        return url
+        url_elements << job_id.to_s if job_id
+        url_elements.join("/")
       end
 
 
@@ -277,8 +298,11 @@ module Mailjet
 
     attr_accessor :attributes, :persisted
 
-    def initialize(_attributes = nil)
+    # request_path is the URL the record was found or created at, which for
+    # an action class holds the record's ID; save sends its requests there
+    def initialize(_attributes = nil, request_path = nil)
       @attributes = ActiveSupport::HashWithIndifferentAccess.new(_attributes.reverse_merge(persisted: false))
+      @request_path = request_path
     end
 
     def persisted?
@@ -351,7 +375,7 @@ module Mailjet
     private
 
     def connection(options)
-      self.class.connection(options)
+      self.class.connection(options, @request_path || self.class.resource_path)
     end
 
     def default_headers
