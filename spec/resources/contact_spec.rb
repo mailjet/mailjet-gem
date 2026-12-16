@@ -45,7 +45,7 @@ RSpec.describe Mailjet::Contact, :vcr do
     end
   end
 
-  xit "returns total amount of contacts" do
+  it "returns total amount of contacts" do
     amount = Mailjet::Contact.count
     expect(amount).to eq 4
   end

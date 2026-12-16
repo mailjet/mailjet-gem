@@ -1,4 +1,5 @@
 require "mailjet_spec_helper"
+require "webmock/rspec"
 
 RSpec.describe Mailjet::Resource, :vcr do
   context '/invalid_credentials' do
@@ -71,9 +72,20 @@ RSpec.describe Mailjet::Resource, :vcr do
   end
 
   context '/contacthistorydata' do
-    xit 'should not be nil' do
+    # no recorded cassette for this resource: stub a response shaped like the
+    # contacthistorydata properties listed in the metadata cassette
+    it 'should not be nil', vcr: false do
+      stub_request(:get, "https://api.mailjet.com/v3/REST/contacthistorydata")
+        .with(query: { "Limit" => "1" })
+        .to_return(
+          status: 200,
+          headers: { "Content-Type" => "application/json" },
+          body: '{ "Count" : 1, "Data" : [{ "ContactID" : 42, "CreatedAt" : "2026-01-01T00:00:00Z", "Data" : "10", "ID" : 1, "Name" : "purchases" }], "Total" : 1 }'
+        )
+
       call = Mailjet::Contacthistorydata.first
       expect(call).to_not be_nil
+      expect(call.name).to eq "purchases"
     end
   end
 
