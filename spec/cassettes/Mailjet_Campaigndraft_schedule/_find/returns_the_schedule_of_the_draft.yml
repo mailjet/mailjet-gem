@@ -1,0 +1,33 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.mailjet.com/v3/REST/campaigndraft/15068571/schedule
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Content-Type:
+      - application/json
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - deflate
+      User-Agent:
+      - mailjet-api-v3-ruby/1.10.0
+      Authorization:
+      - "<BASIC>"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 16 Dec 2026 18:06:20 GMT
+      Content-Type:
+      - application/json
+    body:
+      encoding: UTF-8
+      string: '{ "Count" : 1, "Data" : [{ "Date" : "1970-01-01T00:00:00Z", "Status" : "draft" }], "Total" : 1 }'
+  recorded_at: Wed, 16 Dec 2026 18:06:20 GMT
+recorded_with: VCR 6.1.0

@@ -1,0 +1,63 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.mailjet.com/v3/REST/template/1715745/detailcontent
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Content-Type:
+      - application/json
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - deflate
+      User-Agent:
+      - mailjet-api-v3-ruby/1.10.0
+      Authorization:
+      - "<BASIC>"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 16 Dec 2026 18:06:20 GMT
+      Content-Type:
+      - application/json; charset=UTF-8
+    body:
+      encoding: UTF-8
+      string: '{"Count":1,"Data":[{"Html-part":"Hello","Text-part":"Hello","Headers":{"From":"pilot@example.com","Subject":"Your email flight plan!"},"created_at":1797444379}],"Total":1}'
+  recorded_at: Wed, 16 Dec 2026 18:06:20 GMT
+- request:
+    method: put
+    uri: https://api.mailjet.com/v3/REST/template/1715745/detailcontent
+    body:
+      encoding: UTF-8
+      string: '{"Text-part":"Updated","Html-part":"<p>Updated</p>","Headers":{"From":"pilot@example.com","Subject":"Your email flight plan!"}}'
+    headers:
+      Content-Type:
+      - application/json
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - deflate
+      User-Agent:
+      - mailjet-api-v3-ruby/1.10.0
+      Authorization:
+      - "<BASIC>"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 16 Dec 2026 18:06:20 GMT
+      Content-Type:
+      - application/json; charset=UTF-8
+    body:
+      encoding: UTF-8
+      string: '{"Count":1,"Data":[{"Html-part":"<p>Updated</p>","Text-part":"Updated","Headers":{"From":"pilot@example.com","Subject":"Your email flight plan!"},"created_at":1797444380}],"Total":1}'
+  recorded_at: Wed, 16 Dec 2026 18:06:20 GMT
+recorded_with: VCR 6.1.0
