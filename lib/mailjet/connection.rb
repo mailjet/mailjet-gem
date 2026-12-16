@@ -1,4 +1,5 @@
 require 'faraday'
+require 'uri'
 require 'yajl'
 
 module Mailjet
@@ -16,19 +17,40 @@ module Mailjet
       end
     end
 
-    # plain HTTP sends the API keys unencrypted; warn once per process
-    def self.warn_if_insecure(end_point)
-      return if @insecure_warned
+    LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '::1'].freeze
 
-      origin = end_point.to_s[%r{\Ahttp://[^/]*}i]
-      return unless origin
+    # plain HTTP would send the API keys unencrypted, so only https:// is
+    # accepted; http:// stays allowed for loopback hosts (local mock servers)
+    def self.ensure_secure_url!(url)
+      origin = url.to_s[%r{\Ahttp://[^/?#]*}i]
+      return if origin.nil? || loopback?(origin)
 
-      @insecure_warned = true
-      warn("[mailjet] #{origin} uses plain HTTP, which sends your API keys and data unencrypted. Set end_point or url: to an https:// URL instead.")
+      shown = printable_origin(url.to_s, origin)
+      raise ArgumentError, "[mailjet] #{shown || 'The URL'} uses plain HTTP, which would send your API keys and data unencrypted. Set end_point or url: to #{shown ? shown.sub(/\Ahttp/i, 'https') : 'an https:// URL'} instead."
     end
 
+    # the origin without credentials, or nil when it can't be told apart from
+    # them (e.g. a password with an unescaped "/" puts the "@" after the origin)
+    def self.printable_origin(url, origin)
+      return if url[origin.length..-1].include?('@')
+
+      origin = origin.sub(%r{\A(http://).*@}im, '\\1')
+      origin if URI.parse(origin).hostname
+    rescue URI::InvalidURIError
+      nil
+    end
+    private_class_method :printable_origin
+
+    def self.loopback?(origin)
+      host = URI.parse(origin).hostname
+      !host.nil? && LOOPBACK_HOSTS.include?(host.downcase)
+    rescue URI::InvalidURIError
+      false
+    end
+    private_class_method :loopback?
+
     def initialize(end_point, api_key, secret_key, options = {})
-      self.class.warn_if_insecure(end_point)
+      self.class.ensure_secure_url!(end_point)
       self.options = options
       self.api_key = api_key
       self.secret_key = secret_key

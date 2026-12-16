@@ -188,7 +188,7 @@ end
 
 If your account has been moved to Mailjet's **US architecture**, the URL value you need to set is `https://api.us.mailjet.com`.
 
-Always use an `https://` URL. If `end_point`, or a `url:` passed to a call, starts with `http://`, your API keys travel unencrypted and the gem prints a warning the first time it connects.
+Always use an `https://` URL. If `end_point`, or a `url:` passed to a call, starts with `http://`, the gem raises an `ArgumentError`, because your API keys would travel unencrypted. `http://` is accepted only for `localhost`, `127.0.0.1` and `::1`, so you can use a local mock server.
 
 ### Timeouts
 
@@ -444,6 +444,14 @@ First set your delivery method (here Mailjet SMTP relay servers):
 config.action_mailer.delivery_method = :mailjet
 
 ```
+
+The `:mailjet` delivery method requires STARTTLS, so your API keys are never sent over an unencrypted connection. If you send through your own SMTP relay and it doesn't support STARTTLS, delivery fails with `Net::SMTPUnsupportedCommand`. To turn STARTTLS off for that relay, set:
+
+```ruby
+config.action_mailer.mailjet_settings = { address: 'your-relay.example.com', enable_starttls_auto: false }
+```
+
+The connection to the relay, including your API keys, is then unencrypted. If `raise_delivery_errors` is `false`, Rails hides these failures and the emails are lost without an error.
 
 Or if you prefer sending messages through [Mailjet Send API](https://dev.mailjet.com/guides/#send-transactional-email):
 
