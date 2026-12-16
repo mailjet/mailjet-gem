@@ -326,7 +326,7 @@ RSpec.describe Mailjet::Resource do
             perform_api_call: true,
             url: "https://api.mailjet.com",
             version: "v3"
-          })
+          }, "REST/contact")
         expect(contact.attributes).to eq ({
           "created_at" => "Thu, 10 Dec 2020 17:35:35 +0000",
           "delivered_count" => 0,
@@ -364,7 +364,7 @@ RSpec.describe Mailjet::Resource do
             perform_api_call: true,
             url: "https://api.mailjet.com",
             version: "v3"
-          })
+          }, "REST/contact")
         expect(contact).to have_received(:parse_api_json)
         expect(contact.attributes).to eq ({
           "created_at" => "Fri, 11 Dec 2020 00:59:48 +0000",
@@ -531,79 +531,33 @@ RSpec.describe Mailjet::Resource do
   end
 
   describe ".create_action_resource_path" do
-    it "returns url with resource ID" do
-      url = subject.create_action_resource_path(1)
-      expect(url).to eq "REST/test/1"
+    after { subject.resource_path = "REST/test" }
+
+    it "puts the ID in place of the id segment" do
+      subject.resource_path = "REST/test/id/action"
+
+      expect(subject.create_action_resource_path(1)).to eq "REST/test/1/action"
     end
 
-    it "returns url with resource ID and job ID" do
-      url = subject.create_action_resource_path(1, 2)
-      expect(url).to eq "REST/test/1/2"
+    it "adds the job ID at the end" do
+      subject.resource_path = "REST/test/id/action"
+
+      expect(subject.create_action_resource_path(1, 2)).to eq "REST/test/1/action/2"
     end
 
-    it "returns url with job ID when path already contains ID" do
-      subject.resource_path = "REST/test/123"
+    it "adds the ID at the end when the path has no id segment" do
+      subject.resource_path = "REST/test/action"
 
-      url = subject.create_action_resource_path(1, 2)
-
-      expect(url).to eq "REST/test/1/2"
+      expect(subject.create_action_resource_path(1)).to eq "REST/test/action/1"
+      expect(subject.create_action_resource_path(1, 2)).to eq "REST/test/action/1/2"
     end
 
-    it "returns url with resource ID when path already contains ID" do
-      subject.resource_path = "REST/test/123"
+    it "does not change resource_path" do
+      subject.resource_path = "REST/test/id/action"
 
-      url = subject.create_action_resource_path(1)
+      subject.create_action_resource_path(1, 2)
 
-      expect(url).to eq "REST/test/1"
-    end
-
-    it "returns url with job ID when path already contains ID" do
-      subject.resource_path = "REST/test/123"
-
-      url = subject.create_action_resource_path(1, 2)
-
-      expect(url).to eq "REST/test/1/2"
-    end
-
-    context "path contacts and action managemanycontacts" do
-      before do
-        subject.resource_path = "REST/contacts"
-        subject.action = "managemanycontacts"
-      end
-
-      it "returns url without" do
-        url = subject.create_action_resource_path(1)
-        expect(url).to eq "REST/contacts"
-      end
-
-      it "returns url with job ID" do
-        url = subject.create_action_resource_path(1, 2)
-        expect(url).to eq "REST/contacts/2"
-      end
-
-      it "returns url with job ID when path already contains ID" do
-        subject.resource_path = "REST/contacts/123"
-
-        url = subject.create_action_resource_path(1, 2)
-
-        expect(url).to eq "REST/contacts/2"
-      end
-
-      it "returns url without resource ID when path already contains ID" do
-        subject.resource_path = "REST/contacts/123"
-
-        url = subject.create_action_resource_path(1)
-
-        expect(url).to eq "REST/contacts"
-      end
-
-      it "returns url with job ID when path already contains ID" do
-        subject.resource_path = "REST/contacts/123"
-
-        url = subject.create_action_resource_path(1, 2)
-
-        expect(url).to eq "REST/contacts/2"
-      end
+      expect(subject.resource_path).to eq "REST/test/id/action"
     end
   end
 

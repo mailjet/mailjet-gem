@@ -60,6 +60,7 @@ Check out all the resources and Ruby code examples in the [Offical Documentation
   - [Domain statistics to recipient ESP statistics](#domain-statistics-to-recipient-esp-statistics)
 - [Send emails with ActionMailer](#send-emails-with-actionmailer)
 - [Track email delivery](#track-email-delivery)
+  - [Check that callbacks come from Mailjet](#check-that-callbacks-come-from-mailjet)
 - [Testing](#testing)
 - [Contribute](#contribute)
 
@@ -660,6 +661,22 @@ class User < ActiveRecord::Base
 ```
 
 Note that since it's a Rack application, any Ruby Rack framework (say: Sinatra, Padrino, etc.) is compatible.
+
+The endpoint handles only `POST` requests on its path and passes everything else to your application. It answers `400 Bad Request` to a `POST` with an empty body, without calling your block.
+
+### Check that callbacks come from Mailjet
+
+Anyone who knows the endpoint's URL can post fake events to it. To reject them, put a username and password in the callback URL you give Mailjet, such as `https://mailjet:a-long-random-secret@www.my_domain.com/mailjet/callback`. Mailjet then sends them as HTTP Basic credentials with each call. Use a secret that is safe in a URL, such as the output of `SecureRandom.hex(32)`, because characters like `@`, `/` and `:` must be percent-encoded in the URL. Pass the same values to the endpoint:
+
+```ruby
+config.middleware.use Mailjet::Rack::Endpoint, '/mailjet/callback',
+  username: ENV.fetch('MAILJET_CALLBACK_USERNAME'),
+  password: ENV.fetch('MAILJET_CALLBACK_PASSWORD') do |params|
+  # ...
+end
+```
+
+The endpoint then answers `401 Unauthorized` to calls with missing or wrong credentials, without calling your block. Set both `username` and `password`, or neither: a missing or blank value raises `ArgumentError`, and so does a username with a colon. Use an `https` callback URL, because Basic credentials are only encoded, not encrypted.
 
 ## Testing
 

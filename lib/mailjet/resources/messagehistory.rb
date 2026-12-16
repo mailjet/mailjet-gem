@@ -10,7 +10,6 @@ module Mailjet
 
     def self.find(id, job_id = nil, options = {})
       opts = define_options(options)
-      self.resource_path = create_action_resource_path(id, job_id) if self.action
 
       raw_data = parse_api_json(connection(opts)[id].get(default_headers).body)
 
