@@ -293,7 +293,7 @@ module Mailjet
         return if replaced_by.nil? || @deprecation_warned
 
         @deprecation_warned = true
-        warn("[mailjet] #{name} is deprecated and will be removed in 2.0.0. Use #{replaced_by} instead.")
+        warn("[mailjet] #{name} is deprecated and will be removed once Mailjet shuts down its endpoint. Use #{replaced_by} instead.")
       end
 
     end
