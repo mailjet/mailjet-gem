@@ -31,6 +31,7 @@ Check out all the resources and Ruby code examples in the [Offical Documentation
 ## Table of contents
 
 - [Compatibility](#compatibility)
+- [Upgrading to 2.0.0](#upgrading-to-200)
 - [Installation](#installation)
   - [Rubygems](#rubygems)
   - [Bundler](#bundler)
@@ -66,9 +67,20 @@ Check out all the resources and Ruby code examples in the [Offical Documentation
 
 ## Compatibility
 
-This library requires **Ruby v2.2.X**.
+This library requires **Ruby 2.6 or newer**. CI tests Ruby 2.6 to 4.0.
 
 The Rails ActionMailer integration is designed for Rails >= 5.
+
+## Upgrading to 2.0.0
+
+2.0.0 stops sending your API keys over unencrypted connections. Check these before you update:
+
+- **`http://` URLs raise `ArgumentError`.** Change `end_point`, and any `url:` you pass to a call, from `http://` to `https://`, for example `https://api.mailjet.com`. There is no opt-out. A `url:` on a single call raises only when that call runs, for example in a background job, and it raises `ArgumentError`, not `Mailjet::ApiError`, so search your code for `http://` rather than waiting for errors. `http://` still works for `localhost`, `127.0.0.1` and `::1`, so a local mock server keeps working. A mock server on another host, such as `http://mock:3000` in Docker Compose, now raises: serve it over `https://`, or reach it through `localhost`.
+- **SMTP requires STARTTLS.** Delivery with the `:mailjet` method fails with `Net::SMTPUnsupportedCommand` when the server doesn't offer STARTTLS. Mailjet's own SMTP servers offer it. If you send through a relay that doesn't, set `enable_starttls_auto: false` in `mailjet_settings` (see [Send emails with ActionMailer](#send-emails-with-actionmailer)). If your app sets `config.action_mailer.raise_delivery_errors = false`, a failed delivery is dropped without an error, so send a test email after upgrading.
+- **`mail` 2.8 or newer is required.** Run `bundle update mail` if your lockfile has an older version.
+- **The webhook endpoint handles only `POST`.** `Mailjet::Rack::Endpoint` passes other requests on its path, such as `GET`, to your app, and answers an empty `POST` with `400`.
+
+See the [CHANGELOG](CHANGELOG.md) for the full list of changes.
 
 ## Installation
 
@@ -183,11 +195,9 @@ Mailjet.configure do |config|
   config.api_key = ENV['MJ_APIKEY_PUBLIC']
   config.secret_key = ENV['MJ_APIKEY_PRIVATE']
   config.api_version = "v3.1"
-  config.end_point = "https://api.us.mailjet.com"
+  config.end_point = "https://api.mailjet.com"
 end
 ```
-
-If your account has been moved to Mailjet's **US architecture**, the URL value you need to set is `https://api.us.mailjet.com`.
 
 Always use an `https://` URL. If `end_point`, or a `url:` passed to a call, starts with `http://`, the gem raises an `ArgumentError`, because your API keys would travel unencrypted. `http://` is accepted only for `localhost`, `127.0.0.1` and `::1`, so you can use a local mock server.
 
@@ -357,7 +367,7 @@ Upon a successful `DELETE` request the response will not include a response body
 
 ## Deprecated resources
 
-Mailjet has [deprecated some Email API endpoints](https://dev.mailjet.com/openapi/openapi-mailjet/deprecated-endpoints) and plans to shut them down. Since 1.9.0, the classes that wrap them print a warning the first time they are used, naming the replacement; run Ruby with `-W0` to silence it. They will be removed in 2.0.0, once Mailjet shuts the endpoints down.
+Mailjet has [deprecated some Email API endpoints](https://dev.mailjet.com/openapi/openapi-mailjet/deprecated-endpoints) and plans to shut them down. Since 1.9.0, the classes that wrap them print a warning the first time they are used, naming the replacement; run Ruby with `-W0` to silence it. Mailjet hasn't set a shutdown date yet. The classes will be removed in a 2.x release once Mailjet shuts the endpoints down, because they stop working then.
 
 | Deprecated class | Replacement |
 | --- | --- |

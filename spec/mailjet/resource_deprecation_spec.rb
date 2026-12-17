@@ -18,7 +18,7 @@ RSpec.describe Mailjet::Resource, "deprecation warnings" do
 
   it "warns once, on first use, naming the replacement" do
     expect(deprecated_resource).to receive(:warn)
-      .with("[mailjet] DeprecatedTestResource is deprecated and will be removed in 2.0.0. Use Mailjet::Statcounters instead.")
+      .with("[mailjet] DeprecatedTestResource is deprecated and will be removed once Mailjet shuts down its endpoint. Use Mailjet::Statcounters instead.")
       .once
 
     2.times { deprecated_resource.connection(deprecated_resource.define_options) }
